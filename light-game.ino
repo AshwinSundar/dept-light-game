@@ -46,9 +46,7 @@ void loop()
 {
     // --- Read the shift register ---
     // Pulse the latch pin to capture parallel data
-    digitalWrite(latchPin, HIGH);
-    delayMicroseconds(20);
-    digitalWrite(latchPin, LOW);
+    latchPulse(latchPin);
 
     // Shift in all 8 bits
     switchVar1 = shiftIn(dataPin, clockPin);
@@ -63,18 +61,10 @@ void loop()
     }
 
     // Debug: print button array like [0,0,1,0,0,0,0,0]
-    Serial.print("[");
-    for (int n = 0; n < 8; n++)
-    {
-        Serial.print(buttons[n]);
-        if (n < 7)
-        {
-            Serial.print(",");
-        }
-    }
-    Serial.println("]");
+    printButtonArray(buttons);
 
     // --- Update LEDs based on button array ---
+
     for (int n = 0; n < NUM_LEDS; n++)
     {
         if (buttons[n])
@@ -89,7 +79,33 @@ void loop()
         }
     }
 
-    // Print the leds array
+    printLEDsArray(leds);
+    FastLED.show();
+
+    Serial.println("-------------------");
+    delay(50);
+}
+
+void latchPulse(int latchPin) {
+    digitalWrite(latchPin, HIGH);
+    delayMicroseconds(20);
+    digitalWrite(latchPin, LOW);
+}
+
+void printButtonArray(bool buttons[8]) {
+    Serial.print("[");
+    for (int n = 0; n < 8; n++)
+    {
+        Serial.print(buttons[n]);
+        if (n < 7)
+        {
+            Serial.print(",");
+        }
+    }
+    Serial.println("]");
+}
+
+void printLEDsArray(CRGB leds[NUM_LEDS]) {
     Serial.print("LEDs: [");
     for (int n = 0; n < NUM_LEDS; n++)
     {
@@ -107,14 +123,8 @@ void loop()
     }
     Serial.println("]");
 
-    FastLED.show();
-
-    Serial.println("-------------------");
-    delay(50);
 }
 
-void latchPulse() {
-}
 
 // ========== shiftIn function ==========
 // Reads 8 bits from a CD4021B shift register.
